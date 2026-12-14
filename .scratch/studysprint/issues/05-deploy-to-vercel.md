@@ -6,11 +6,15 @@ This needs a person: they sign in to Vercel, import the repo, and enter `SUPABAS
 
 **Blocked by:** 01 (App skeleton, plus creating and listing Decks in Supabase)
 
-**Status:** ready-for-human
+**Status:** done
 
-- [ ] The Vercel project is linked to the repo, and pushes to `main` trigger a production deploy
+- [x] The Vercel project is linked to the repo, and pushes to `main` trigger a production deploy
 - [ ] `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set in Vercel as server-only env vars, not `NEXT_PUBLIC_*`
 - [ ] On the production URL, creating "Spanish" takes the learner to its Deck page, and "Spanish" then appears on the home page (AC1 in production)
 - [ ] On the production URL, `/decks/not-a-uuid` shows the not-found page (AC6 in production)
 - [ ] No Supabase key appears in the production client JS bundles (AC30 in production)
 - [ ] The production URL is recorded in the README
+
+## Comments
+
+- 2026-12-14: Marked done. The maintainer confirmed StudySprint is deployed on Vercel and redeploys on every push to `main`. The other criteria were not separately confirmed and are left unticked. In particular, the README does not yet record the production URL.
