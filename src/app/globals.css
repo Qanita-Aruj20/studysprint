@@ -1,0 +1,33 @@
+/* Minimal base styles. The polished UI arrives in ticket 04. */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.site-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #ddd;
+  font-weight: 700;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border: 1px solid #e0c36a;
+  background: #fff8e1;
+}
+
+.field-error,
+.form-error {
+  color: #b00020;
+}
+
+.deck-list {
+  padding-left: 1.25rem;
+}
