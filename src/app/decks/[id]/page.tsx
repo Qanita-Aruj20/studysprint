@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { BOXES, countCardsByBox } from "@/domain/leitner";
@@ -24,6 +25,16 @@ async function DeckDetails({ params }: Props) {
   return (
     <>
       <h1>{deck.name}</h1>
+
+      {cards.length > 0 ? (
+        <p>
+          <Link href={`/decks/${deck.id}/study`} className="study-link">
+            Study
+          </Link>
+        </p>
+      ) : (
+        <p className="notice">Add some cards below before you can study this deck.</p>
+      )}
 
       <h2>Add a card</h2>
       <AddCardForm deckId={deck.id} />

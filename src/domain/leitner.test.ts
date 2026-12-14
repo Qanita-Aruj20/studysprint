@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { countCardsByBox, validateCard, validateDeckName, type Box } from "./leitner";
+import {
+  countCardsByBox,
+  isOutcome,
+  nextBox,
+  studyOrder,
+  validateCard,
+  validateDeckName,
+  type Box,
+} from "./leitner";
 
 describe("validateDeckName", () => {
   it("accepts a plain name", () => {
@@ -125,4 +133,78 @@ describe("countCardsByBox", () => {
     const cards: { box: Box }[] = [{ box: 1 }, { box: 1 }, { box: 3 }, { box: 5 }];
     expect(countCardsByBox(cards)).toEqual({ 1: 2, 2: 0, 3: 1, 4: 0, 5: 1 });
   });
+});
+
+describe("nextBox", () => {
+  it.each([
+    [1, 2],
+    [2, 3],
+    [3, 4],
+    [4, 5],
+    [5, 5],
+  ] as const)("Got it moves Box %i to Box %i (AC14)", (box, expected) => {
+    expect(nextBox(box, "got")).toBe(expected);
+  });
+
+  it.each([1, 2, 3, 4, 5] as const)("Missed it sends Box %i to Box 1 (AC15)", (box) => {
+    expect(nextBox(box, "missed")).toBe(1);
+  });
+});
+
+describe("studyOrder", () => {
+  const card = (id: string, box: Box, createdAt: string) => ({ id, box, createdAt });
+
+  it("studies A (Box 3, oldest), B (Box 1), C (Box 3, newest), D (Box 2) as B, D, A, C (AC17)", () => {
+    const cards = [
+      card("a", 3, "2026-01-01T00:00:00Z"),
+      card("b", 1, "2026-01-02T00:00:00Z"),
+      card("c", 3, "2026-01-04T00:00:00Z"),
+      card("d", 2, "2026-01-03T00:00:00Z"),
+    ];
+    expect(studyOrder(cards).map((c) => c.id)).toEqual(["b", "d", "a", "c"]);
+  });
+
+  it("breaks a tie on Box and created_at by id ascending (AC16)", () => {
+    const sameTime = "2026-01-01T00:00:00Z";
+    const cards = [card("c", 2, sameTime), card("a", 2, sameTime), card("b", 2, sameTime)];
+    expect(studyOrder(cards).map((c) => c.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("orders by created_at down to the microsecond, as Postgres stores it (AC16)", () => {
+    const cards = [
+      card("a", 1, "2026-01-01T00:00:00.123456+00:00"),
+      card("b", 1, "2026-01-01T00:00:00.123455+00:00"),
+    ];
+    expect(studyOrder(cards).map((c) => c.id)).toEqual(["b", "a"]);
+  });
+
+  it("puts the Box-1 card first given cards in Boxes 3, 1 and 2", () => {
+    const cards = [
+      card("three", 3, "2026-01-01T00:00:00Z"),
+      card("one", 1, "2026-01-02T00:00:00Z"),
+      card("two", 2, "2026-01-03T00:00:00Z"),
+    ];
+    expect(studyOrder(cards)[0].id).toBe("one");
+  });
+
+  it("returns a new array and leaves its input unchanged (AC16)", () => {
+    const cards = [card("b", 2, "2026-01-01T00:00:00Z"), card("a", 1, "2026-01-02T00:00:00Z")];
+    const before = structuredClone(cards);
+    const ordered = studyOrder(cards);
+    expect(ordered).not.toBe(cards);
+    expect(cards).toEqual(before);
+  });
+});
+
+describe("isOutcome", () => {
+  it.each(["got", "missed"])("accepts %s", (value) => {
+    expect(isOutcome(value)).toBe(true);
+  });
+
+  it.each([["Got"], ["box"], [""], [3], [null], [undefined], [{ outcome: "got" }]])(
+    "rejects %j (AC28)",
+    (value) => {
+      expect(isOutcome(value)).toBe(false);
+    },
+  );
 });

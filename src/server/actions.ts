@@ -3,12 +3,16 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  isOutcome,
+  nextBox,
   validateCard,
   validateDeckName,
+  type Box,
   type CardErrors,
   type CardInput,
+  type Outcome,
 } from "@/domain/leitner";
-import { createCard, createDeck } from "./data";
+import { createCard, createDeck, getCard, setBox } from "./data";
 
 /** A text field from a submitted form, or "" if it is missing. */
 function formText(formData: FormData, name: string): string {
@@ -79,4 +83,37 @@ export async function addCardAction(
   revalidatePath(`/decks/${deckId}`);
   revalidatePath("/"); // The home page shows each Deck's card count.
   return { submission };
+}
+
+export type RecordAnswerResult = { ok: true; box: Box } | { ok: false; error: string };
+
+const SAVE_FAILED = "Could not save your answer. Please try again.";
+
+/**
+ * Records a Got it / Missed it answer. The client sends only the Card id and the
+ * Outcome; the new Box is computed here from the Card's stored Box.
+ */
+export async function recordAnswerAction(
+  cardId: string,
+  outcome: Outcome,
+): Promise<RecordAnswerResult> {
+  // Server Actions are public endpoints: anyone can send any values, so check them at runtime.
+  if (typeof cardId !== "string" || !isOutcome(outcome)) {
+    return { ok: false, error: "Invalid answer." };
+  }
+
+  try {
+    const card = await getCard(cardId);
+    if (!card) return { ok: false, error: "This card no longer exists." };
+
+    const updated = await setBox(card.id, card.box, nextBox(card.box, outcome));
+    // null: the Box changed since we read it, so this answer was not applied.
+    if (!updated) return { ok: false, error: SAVE_FAILED };
+
+    revalidatePath(`/decks/${card.deckId}`);
+    return { ok: true, box: updated.box };
+  } catch (error) {
+    console.error("recordAnswer failed", error);
+    return { ok: false, error: SAVE_FAILED };
+  }
 }

@@ -53,14 +53,64 @@ export async function createDeck(name: string): Promise<Deck> {
   return toDeck(data as DeckRow);
 }
 
-export type Card = { id: string; deckId: string; front: string; back: string; box: Box };
+export type Card = {
+  id: string;
+  deckId: string;
+  front: string;
+  back: string;
+  box: Box;
+  createdAt: string;
+};
 
-const CARD_COLUMNS = "id, deck_id, front, back, box";
-type CardRow = { id: string; deck_id: string; front: string; back: string; box: number };
+const CARD_COLUMNS = "id, deck_id, front, back, box, created_at";
+type CardRow = {
+  id: string;
+  deck_id: string;
+  front: string;
+  back: string;
+  box: number;
+  created_at: string;
+};
 
 function toCard(row: CardRow): Card {
-  // The cards.box CHECK constraint guarantees 1–5.
-  return { id: row.id, deckId: row.deck_id, front: row.front, back: row.back, box: row.box as Box };
+  return {
+    id: row.id,
+    deckId: row.deck_id,
+    front: row.front,
+    back: row.back,
+    // The cards.box CHECK constraint guarantees 1–5.
+    box: row.box as Box,
+    createdAt: row.created_at,
+  };
+}
+
+/** The Card with this id, or null if there is none (including ids that aren't UUIDs). */
+export async function getCard(id: string): Promise<Card | null> {
+  if (!UUID.test(id)) return null;
+  const { data, error } = await supabase()
+    .from("cards")
+    .select(CARD_COLUMNS)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toCard(data as CardRow) : null;
+}
+
+/**
+ * Moves a Card to `box`, but only if it is still in `fromBox`: a compare-and-set,
+ * so two answers that both read the same Box can't both apply.
+ * Returns the updated Card, or null if the Card is gone or its Box had changed.
+ */
+export async function setBox(id: string, fromBox: Box, box: Box): Promise<Card | null> {
+  const { data, error } = await supabase()
+    .from("cards")
+    .update({ box })
+    .eq("id", id)
+    .eq("box", fromBox)
+    .select(CARD_COLUMNS)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toCard(data as CardRow) : null;
 }
 
 /** Every Card in a Deck, oldest first (empty for ids that aren't UUIDs). */

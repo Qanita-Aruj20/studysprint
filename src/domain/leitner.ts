@@ -66,6 +66,52 @@ export const BOXES: readonly Box[] = Array.from(
   (_, i) => (MIN_BOX + i) as Box,
 );
 
+/** How a learner judged themselves on a Card: Got it or Missed it. */
+export type Outcome = "got" | "missed";
+
+/** True only for "got" or "missed". Use it on anything a client sends. */
+export function isOutcome(value: unknown): value is Outcome {
+  return value === "got" || value === "missed";
+}
+
+/** The Box a Card moves to after an answer: Got it moves up one (to at most MAX_BOX), Missed it goes back to MIN_BOX. */
+export function nextBox(box: Box, outcome: Outcome): Box {
+  if (outcome === "missed") return MIN_BOX;
+  return Math.min(box + 1, MAX_BOX) as Box;
+}
+
+/**
+ * The order of a Study session, as a new array: lowest Box first, then oldest
+ * (`createdAt`, an ISO timestamp) first, then by id. The input is not changed.
+ */
+export function studyOrder<T extends { id: string; box: Box; createdAt: string }>(
+  cards: readonly T[],
+): T[] {
+  return [...cards].sort(
+    (a, b) =>
+      a.box - b.box ||
+      toMicroseconds(a.createdAt) - toMicroseconds(b.createdAt) ||
+      compareIds(a.id, b.id),
+  );
+}
+
+/**
+ * An ISO timestamp in microseconds since the epoch. Postgres keeps microseconds
+ * but `Date.parse` stops at milliseconds, so read digits 4–6 of the fraction here.
+ */
+function toMicroseconds(iso: string): number {
+  const fraction = /\.(\d+)/.exec(iso)?.[1] ?? "";
+  const extraMicros = Number(fraction.padEnd(6, "0").slice(3, 6));
+  return Date.parse(iso) * 1000 + extraMicros;
+}
+
+/** Plain code-unit order, so lowercase UUIDs sort as Postgres sorts them. */
+function compareIds(a: string, b: string): number {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
+
 /** How many Cards are in each Box; empty Boxes count 0. */
 export function countCardsByBox(cards: readonly { box: Box }[]): Record<Box, number> {
   const counts = Object.fromEntries(BOXES.map((box) => [box, 0])) as Record<Box, number>;
