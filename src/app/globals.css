@@ -1,66 +1,846 @@
-/* Minimal base styles. The polished UI arrives in ticket 04. */
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+/* StudySprint: soft pastel stationery.
+   Blush page, lavender and mint accents, one strong pink for actions.
+   Every text colour here passes WCAG AA (4.5:1) on the surface it sits on. */
+
+:root {
+  --blush: #fce7ee; /* page */
+  --paper: #fff8fb; /* cards and panels */
+  --ink: #3a2234; /* body text: 12.2:1 on blush */
+  --ink-soft: #6b4d62; /* secondary text: 6.2:1 on blush */
+  --pink: #c2366a; /* primary actions: white text 5.2:1 */
+  --pink-deep: #a3214f; /* errors, hover */
+  --pink-soft: #f7b5cb; /* Missed it */
+  --pink-soft-ink: #5a1630;
+  --lavender: #e7defa;
+  --lavender-ink: #4e3c80;
+  --mint: #a8e6cc; /* Got it */
+  --mint-ink: #1e4a38;
+  --line: #f1cfdc;
+
+  --box-1: #f7b5cb;
+  --box-2: #f3c6e3;
+  --box-3: #ddd2f7;
+  --box-4: #c6e7e3;
+  --box-5: #a8e6cc;
+
+  --radius-xl: 2rem;
+  --radius-lg: 1.5rem;
+  --radius-md: 1rem;
+  --radius-pill: 999px;
+  --shadow-soft: 0 0.5rem 1.5rem rgb(194 54 106 / 0.1), 0 0.125rem 0.25rem rgb(194 54 106 / 0.06);
+  --shadow-lift: 0 1.25rem 3rem rgb(120 60 140 / 0.16), 0 0.25rem 0.5rem rgb(194 54 106 / 0.08);
+
+  --font-display-stack: var(--font-display), "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-body-stack: var(--font-body), "Nunito", ui-rounded, system-ui, sans-serif;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--blush);
+  color: var(--ink);
+  font-family: var(--font-body-stack);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+/* ---------- Type ---------- */
+
+h1,
+h2 {
+  font-family: var(--font-display-stack);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+}
+
+h2 {
+  margin: 2.25rem 0 0.875rem;
+  font-size: 1.5rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--pink-deep);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.1em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+.visually-hidden,
+.card-table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Page frame ---------- */
+
 .site-header {
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid #ddd;
-  font-weight: 700;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 0;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--ink);
+  font-family: var(--font-display-stack);
+  font-size: 1.375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Two little stacked index cards. */
+.wordmark-mark {
+  position: relative;
+  width: 1.75rem;
+  height: 1.375rem;
+}
+
+.wordmark-mark::before,
+.wordmark-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0.375rem;
+}
+
+.wordmark-mark::before {
+  background: var(--lavender);
+  transform: rotate(-10deg) translate(-2px, 1px);
+}
+
+.wordmark-mark::after {
+  background: var(--pink);
+  transform: rotate(6deg) translate(3px, -1px);
 }
 
 main {
-  max-width: 40rem;
+  max-width: 44rem;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: 1.5rem 1.25rem 4rem;
+}
+
+.loading {
+  color: var(--ink-soft);
+}
+
+.back-link {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+/* ---------- Surfaces ---------- */
+
+.panel {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.25rem 1.5rem;
+  border-radius: var(--radius-xl);
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+}
+
+.panel h2 {
+  margin-top: 0;
 }
 
 .notice {
-  padding: 0.75rem 1rem;
-  border: 1px solid #e0c36a;
-  background: #fff8e1;
+  padding: 0.875rem 1.125rem;
+  border-radius: var(--radius-lg);
+  background: var(--lavender);
+  color: var(--lavender-ink);
+}
+
+.notice strong {
+  color: var(--ink);
+}
+
+.empty-state {
+  padding: 1.5rem 1.25rem;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-lg);
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.empty-state p:last-child {
+  margin-bottom: 0;
+}
+
+.pill {
+  display: inline-block;
+  padding: 0.125rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--lavender);
+  color: var(--lavender-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+
+.button,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.625rem 1.375rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--lavender);
+  color: var(--lavender-ink);
+  font: inherit;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition:
+    transform 120ms ease,
+    background-color 120ms ease;
+}
+
+.button:not(:disabled):hover,
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.button:not(:disabled):active,
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.button-primary {
+  background: var(--pink);
+  color: #fff;
+}
+
+.button-primary:not(:disabled):hover {
+  background: var(--pink-deep);
+}
+
+.button-secondary {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Got it is always mint and Missed it always soft pink, on buttons and in the summary. */
+.button-got,
+.tally-got {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+
+.button-missed,
+.tally-missed {
+  background: var(--pink-soft);
+  color: var(--pink-soft-ink);
+}
+
+.button-large {
+  min-height: 3.5rem;
+  padding: 0.875rem 1.75rem;
+  font-size: 1.125rem;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+/* ---------- Forms ---------- */
+
+.form {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.field {
+  display: grid;
+  gap: 0.375rem;
+  width: 100%;
+}
+
+.field label {
+  font-weight: 800;
+}
+
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.field-row input {
+  flex: 1 1 14rem;
+}
+
+.field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+input[type="text"] {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+input[type="text"]:focus-visible {
+  border-color: var(--pink);
+  outline: 3px solid rgb(194 54 106 / 0.25);
+  outline-offset: 0;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--pink-deep);
+  background: #fff1f5;
+}
+
+.char-count {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.char-count.over {
+  color: var(--pink-deep);
+  font-weight: 800;
 }
 
 .field-error,
 .form-error {
-  color: #b00020;
+  margin: 0;
+  color: var(--pink-deep);
+  font-weight: 700;
 }
+
+.field-error::before {
+  content: "! ";
+}
+
+.form-error {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--pink-soft);
+  border-radius: var(--radius-md);
+  background: #fff1f5;
+}
+
+/* ---------- Home: Deck list ---------- */
 
 .deck-list {
-  padding-left: 1.25rem;
-}
-
-.card-field {
-  margin-bottom: 0.5rem;
-}
-
-.char-count {
-  color: #666;
-  font-size: 0.875rem;
-}
-
-.char-count.over {
-  color: #b00020;
-}
-
-.box-counts {
-  display: flex;
-  gap: 1rem;
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.deck-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+}
+
+/* The link covers the whole row, but its name stays just the Deck name. */
+.deck-link {
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-display-stack);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.deck-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+.deck-row:hover .deck-link {
+  color: var(--pink-deep);
+  text-decoration: underline;
+}
+
+.deck-link:focus-visible {
+  outline: none;
+}
+
+.deck-link:focus-visible::after {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+}
+
+/* ---------- Deck page ---------- */
+
+.deck-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.deck-heading h1 {
+  margin: 0;
+}
+
+.study-link {
+  min-width: 7rem;
+}
+
+/* Box colours run from pink (still learning) to mint (known). */
+.box-1 {
+  --box-colour: var(--box-1);
+}
+.box-2 {
+  --box-colour: var(--box-2);
+}
+.box-3 {
+  --box-colour: var(--box-3);
+}
+.box-4 {
+  --box-colour: var(--box-4);
+}
+.box-5 {
+  --box-colour: var(--box-5);
+}
+
+.box-progress {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 1rem;
+  border-radius: var(--radius-xl);
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+  list-style: none;
+}
+
+.box-progress-item {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+}
+
+.box-progress-count {
+  font-family: var(--font-display-stack);
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.box-progress-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 3.5rem;
+  height: 5.5rem;
+  border-radius: var(--radius-md);
+  background: var(--blush);
+  overflow: hidden;
+}
+
+.box-progress-bar {
+  width: 100%;
+  height: calc(var(--fill) * 100%);
+  border-radius: var(--radius-md);
+  background: var(--box-colour);
+}
+
+.box-progress-label {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.box-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.625rem;
+  background: var(--box-colour);
+  color: var(--ink);
+  font-weight: 800;
+}
+
 .card-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
 }
 
 .card-table th,
 .card-table td {
-  padding: 0.25rem 0.5rem;
-  border-bottom: 1px solid #ddd;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
   text-align: left;
+  vertical-align: top;
   overflow-wrap: anywhere;
+}
+
+.card-table th {
+  background: var(--lavender);
+  color: var(--lavender-ink);
+  font-weight: 800;
+}
+
+.card-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.card-table th:last-child,
+.card-table td:last-child {
+  width: 4.5rem;
+  text-align: center;
+}
+
+/* On phones, each Card row becomes its own small stacked block. */
+@media (max-width: 36rem) {
+  .card-table,
+  .card-table tbody,
+  .card-table tr,
+  .card-table td {
+    display: block;
+  }
+
+  .card-table {
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .card-table tr {
+    position: relative;
+    margin-bottom: 0.625rem;
+    padding: 0.75rem 3.5rem 0.75rem 1rem;
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .card-table td,
+  .card-table tbody tr:last-child td {
+    padding: 0.125rem 0;
+    border: 0;
+  }
+
+  .card-table td::before {
+    content: attr(data-label) ": ";
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+
+  .card-table td:last-child {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+  }
+
+  .card-table td:last-child::before {
+    content: none;
+  }
+
+  .box-progress {
+    gap: 0.25rem;
+    padding: 0.875rem 0.5rem;
+  }
+}
+
+/* ---------- Study page ---------- */
+
+.study-title {
+  text-align: center;
+}
+
+.study {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+}
+
+.study-status {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.study-position {
+  background: var(--paper);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.box-pill {
+  background: var(--box-colour);
+  color: var(--ink);
+}
+
+.study-progress {
+  width: min(100%, 22rem);
+  height: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  overflow: hidden;
+  appearance: none;
+}
+
+.study-progress::-webkit-progress-bar {
+  background: var(--paper);
+}
+
+.study-progress::-webkit-progress-value {
+  border-radius: var(--radius-pill);
+  background: var(--pink);
+}
+
+.study-progress::-moz-progress-bar {
+  border-radius: var(--radius-pill);
+  background: var(--pink);
+}
+
+/* The flashcard: the one big moment. It turns over in 3D to show the Back. */
+.flashcard-scene {
+  width: 100%;
+  max-width: 34rem;
+  perspective: 1400px;
+}
+
+.flashcard {
+  display: grid;
+  min-height: clamp(16rem, 55vw, 22rem);
+  transform-style: preserve-3d;
+  transition: transform 600ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.flashcard.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1.5rem;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lift);
+  text-align: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* The Front is an index card: soft ruled lines with a pink margin rule. */
+.flashcard-front {
+  background:
+    linear-gradient(90deg, transparent 2.25rem, var(--pink-soft) 2.25rem, var(--pink-soft) calc(2.25rem + 2px), transparent calc(2.25rem + 2px)),
+    repeating-linear-gradient(180deg, var(--paper) 0 2.125rem, #f4e6f6 2.125rem calc(2.125rem + 2px)),
+    var(--paper);
+}
+
+.flashcard-back {
+  background: var(--lavender);
+  transform: rotateY(180deg);
+}
+
+.flashcard-side {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.flashcard-back .flashcard-side {
+  color: var(--lavender-ink);
+}
+
+.flashcard-text {
+  margin: 0;
+  max-width: 26ch;
+  font-family: var(--font-display-stack);
+  font-size: clamp(1.375rem, 3.5vw + 0.75rem, 2.125rem);
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.study-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.study-actions .button {
+  flex: 0 1 12rem;
+}
+
+/* Empty while idle: kept in the page (so it announces) but takes no space. */
+.saving:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.saving {
+  margin: 0;
+  padding: 0.25rem 0.875rem;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.study .form-error {
+  max-width: 34rem;
+  text-align: center;
+}
+
+/* Summary */
+
+.summary {
+  padding: 2rem 1.25rem;
+  border-radius: var(--radius-xl);
+  background: var(--paper);
+  box-shadow: var(--shadow-lift);
+  text-align: center;
+}
+
+.summary h2 {
+  margin-top: 0;
+  font-size: 1.875rem;
+}
+
+.summary-tally {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tally {
+  display: grid;
+  min-width: 6.5rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--lavender);
+  color: var(--lavender-ink);
+  font-weight: 800;
+}
+
+.tally-count {
+  font-family: var(--font-display-stack);
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+/* ---------- Not found ---------- */
+
+.not-found {
+  padding-top: 2rem;
+  text-align: center;
+}
+
+.not-found-card {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 9rem;
+  margin: 0 auto 1.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--lavender);
+  color: var(--lavender-ink);
+  font-family: var(--font-display-stack);
+  font-size: 4rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-lift);
+  transform: rotate(-6deg);
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

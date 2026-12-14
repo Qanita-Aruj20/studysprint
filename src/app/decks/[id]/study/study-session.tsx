@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Outcome } from "@/domain/leitner";
 import { recordAnswerAction, type RecordAnswerResult } from "@/server/actions";
 import type { Card } from "@/server/data";
+import { Flashcard } from "./flashcard";
 
 /** What the browser needs of a Card to study it. */
 export type StudyCard = Pick<Card, "id" | "front" | "back" | "box">;
@@ -59,32 +60,57 @@ export function StudySession({ cards, deckHref }: Props) {
   }
 
   return (
-    <section aria-label="Study card">
-      <p>
-        <span className="study-position">
+    <section aria-label="Study card" className="study">
+      <div className="study-status">
+        <span className="pill study-position">
+          <span className="visually-hidden">Card </span>
           {index + 1} / {session.length}
-        </span>{" "}
-        · Box {card.box}
-      </p>
+        </span>
+        <span className={`pill box-pill box-${card.box}`}>Box {card.box}</span>
+      </div>
+      <progress
+        className="study-progress"
+        value={index}
+        max={session.length}
+        aria-hidden="true"
+      />
 
-      <p className="study-front">{card.front}</p>
+      <Flashcard key={card.id} front={card.front} back={card.back} revealed={revealed} />
 
-      {!revealed ? (
-        <button type="button" onClick={() => setRevealed(true)}>
-          Show answer
-        </button>
-      ) : (
-        <>
-          <p className="study-back">{card.back}</p>
-          <button type="button" onClick={() => answer("got")} disabled={saving}>
-            Got it
-          </button>{" "}
-          <button type="button" onClick={() => answer("missed")} disabled={saving}>
-            Missed it
+      <div className="study-actions">
+        {!revealed ? (
+          <button
+            type="button"
+            className="button button-primary button-large"
+            onClick={() => setRevealed(true)}
+          >
+            Show answer
           </button>
-          {saving && <span aria-live="polite"> Saving…</span>}
-        </>
-      )}
+        ) : (
+          <>
+            <button
+              type="button"
+              className="button button-got button-large"
+              onClick={() => answer("got")}
+              disabled={saving}
+            >
+              Got it
+            </button>
+            <button
+              type="button"
+              className="button button-missed button-large"
+              onClick={() => answer("missed")}
+              disabled={saving}
+            >
+              Missed it
+            </button>
+          </>
+        )}
+      </div>
+      {/* Always mounted, so screen readers announce "Saving…" when it appears. */}
+      <p className="saving" aria-live="polite">
+        {saving ? "Saving…" : ""}
+      </p>
 
       {error && (
         <p className="form-error" role="alert">
@@ -99,18 +125,27 @@ type SummaryProps = { total: number; got: number; missed: number; deckHref: stri
 
 function Summary({ total, got, missed, deckHref }: SummaryProps) {
   return (
-    <section aria-label="Session summary">
+    <section aria-label="Session summary" className="summary">
       <h2>Session complete</h2>
-      <ul>
-        <li>Total: {total}</li>
-        <li>Got it: {got}</li>
-        <li>Missed it: {missed}</li>
+      <ul className="summary-tally">
+        <li className="tally tally-total">
+          <span className="tally-count">{total}</span> Total
+        </li>
+        <li className="tally tally-got">
+          <span className="tally-count">{got}</span> Got it
+        </li>
+        <li className="tally tally-missed">
+          <span className="tally-count">{missed}</span> Missed it
+        </li>
       </ul>
-      <p>
-        <Link href={deckHref}>Back to deck</Link>
-        {" · "}
+      <p className="summary-actions">
+        <Link href={deckHref} className="button button-secondary">
+          Back to deck
+        </Link>
         {/* A full page load, so the new session reads the Boxes just saved. */}
-        <a href={`${deckHref}/study`}>Study again</a>
+        <a href={`${deckHref}/study`} className="button button-primary">
+          Study again
+        </a>
       </p>
     </section>
   );

@@ -13,10 +13,10 @@ export function AddCardForm({ deckId }: { deckId: string }) {
   );
 
   return (
-    <form action={formAction} noValidate>
+    <form action={formAction} noValidate className="form">
       {/* Remount per submission: success clears the fields, an error refills them with what was typed. */}
       <CardFields key={state.submission} state={state} />
-      <button type="submit" disabled={pending}>
+      <button type="submit" disabled={pending} className="button button-primary">
         {pending ? "Adding…" : "Add card"}
       </button>
       {state.errors?.form && (
@@ -52,8 +52,13 @@ function CardField({ name, label, initial, error }: CardFieldProps) {
   const over = length > MAX_CARD_TEXT;
 
   return (
-    <div className="card-field">
-      <label htmlFor={id}>{label}</label>{" "}
+    <div className="field">
+      <div className="field-label-row">
+        <label htmlFor={id}>{label}</label>
+        <span id={`${id}-count`} className={over ? "char-count over" : "char-count"}>
+          {length} / {MAX_CARD_TEXT}
+        </span>
+      </div>
       <input
         id={id}
         name={name}
@@ -62,10 +67,7 @@ function CardField({ name, label, initial, error }: CardFieldProps) {
         onChange={(event) => setValue(event.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={`${id}-count${error ? ` ${id}-error` : ""}`}
-      />{" "}
-      <span id={`${id}-count`} className={over ? "char-count over" : "char-count"}>
-        {length} / {MAX_CARD_TEXT}
-      </span>
+      />
       {error && (
         <p id={`${id}-error`} className="field-error" role="alert">
           {error}

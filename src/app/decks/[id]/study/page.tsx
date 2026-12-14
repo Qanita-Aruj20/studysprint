@@ -10,7 +10,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export default function StudyPage({ params }: Props) {
   return (
-    <Suspense fallback={<p>Loading study session…</p>}>
+    <Suspense fallback={<p className="loading">Loading study session…</p>}>
       <Study params={params} />
     </Suspense>
   );
@@ -28,11 +28,15 @@ async function Study({ params }: Props) {
   if (cards.length === 0) {
     return (
       <>
-        <h1>Study: {deck.name}</h1>
-        <p className="notice">This deck has no cards yet.</p>
-        <p>
-          <Link href={deckHref}>Add some cards to the deck</Link>
-        </p>
+        <StudyHeading name={deck.name} deckHref={deckHref} />
+        <div className="empty-state">
+          <p>This deck has no cards yet.</p>
+          <p>
+            <Link href={deckHref} className="button button-primary">
+              Add some cards to the deck
+            </Link>
+          </p>
+        </div>
       </>
     );
   }
@@ -47,8 +51,19 @@ async function Study({ params }: Props) {
 
   return (
     <>
-      <h1>Study: {deck.name}</h1>
+      <StudyHeading name={deck.name} deckHref={deckHref} />
       <StudySession cards={session} deckHref={deckHref} />
+    </>
+  );
+}
+
+function StudyHeading({ name, deckHref }: { name: string; deckHref: string }) {
+  return (
+    <>
+      <p className="back-link">
+        <Link href={deckHref}>Back to deck</Link>
+      </p>
+      <h1 className="study-title">Study: {name}</h1>
     </>
   );
 }
