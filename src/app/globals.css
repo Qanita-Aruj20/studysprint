@@ -31,3 +31,36 @@ main {
 .deck-list {
   padding-left: 1.25rem;
 }
+
+.card-field {
+  margin-bottom: 0.5rem;
+}
+
+.char-count {
+  color: #666;
+  font-size: 0.875rem;
+}
+
+.char-count.over {
+  color: #b00020;
+}
+
+.box-counts {
+  display: flex;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.card-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.card-table th,
+.card-table td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+  overflow-wrap: anywhere;
+}

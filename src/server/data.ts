@@ -1,4 +1,5 @@
 import "server-only";
+import type { Box, CardInput } from "@/domain/leitner";
 import { supabase } from "./supabase";
 
 /** Thin data layer over Supabase. It holds no rules: validate with the domain module first. */
@@ -50,4 +51,41 @@ export async function createDeck(name: string): Promise<Deck> {
     .single();
   if (error) throw error;
   return toDeck(data as DeckRow);
+}
+
+export type Card = { id: string; deckId: string; front: string; back: string; box: Box };
+
+const CARD_COLUMNS = "id, deck_id, front, back, box";
+type CardRow = { id: string; deck_id: string; front: string; back: string; box: number };
+
+function toCard(row: CardRow): Card {
+  // The cards.box CHECK constraint guarantees 1–5.
+  return { id: row.id, deckId: row.deck_id, front: row.front, back: row.back, box: row.box as Box };
+}
+
+/** Every Card in a Deck, oldest first (empty for ids that aren't UUIDs). */
+export async function listCards(deckId: string): Promise<Card[]> {
+  if (!UUID.test(deckId)) return [];
+  const { data, error } = await supabase()
+    .from("cards")
+    .select(CARD_COLUMNS)
+    .eq("deck_id", deckId)
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true });
+  if (error) throw error;
+  return (data as CardRow[]).map(toCard);
+}
+
+/** Inserts a Card in Box 1. `front` and `back` must already be validated and trimmed. */
+export async function createCard(
+  deckId: string,
+  card: CardInput,
+): Promise<Card> {
+  const { data, error } = await supabase()
+    .from("cards")
+    .insert({ deck_id: deckId, front: card.front, back: card.back })
+    .select(CARD_COLUMNS)
+    .single();
+  if (error) throw error;
+  return toCard(data as CardRow);
 }
